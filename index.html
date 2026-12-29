@@ -443,9 +443,20 @@
 
                 <p id="video-caption" class="text-sm theme-text-primary opacity-90 rounded-2xl p-4 mb-6 leading-relaxed" style="background: var(--accent-soft); border: 1px solid var(--accent-border);"></p>
 
-                <button onclick="goBack()" class="theme-btn-ghost w-full sm:w-auto px-7 py-3 rounded-xl font-semibold text-sm cursor-pointer">
-                    ← Вернуться назад
-                </button>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <a
+                        id="video-vk-btn"
+                        href="#"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="hidden theme-btn w-full sm:w-auto px-7 py-3 rounded-xl font-bold text-sm cursor-pointer no-underline text-center"
+                    >
+                        ВК Видео
+                    </a>
+                    <button onclick="goBack()" class="theme-btn-ghost w-full sm:w-auto px-7 py-3 rounded-xl font-semibold text-sm cursor-pointer">
+                        ← Вернуться назад
+                    </button>
+                </div>
             </div>
         </section>
 
@@ -589,10 +600,12 @@
                 theme: "evelina",
                 type: "video",
                 greeting: "С Новым годом, Эвелина",
-                subtitle: "Твой подарок скоро будет добавлен",
-                // Вставьте embed-ссылку на видео (YouTube / VK Video / Rutube)
-                videoEmbedUrl: "https://vk.ru/video419540954_456239446?list=ln-Oxvxq40p9mZT6zt5wx",
-                // Фото-тизер, которое показывается, пока ссылка на видео пустая
+                subtitle: "Твой подарок готов",
+                // Вставьте embed-ссылку (video_ext.php) ИЛИ обычную ссылку на видео VK / Google Диск
+                videoEmbedUrl: "https://drive.google.com/file/d/18hZ8gnCh_jiq-vorc1470ZuZmvBluh54/view?usp=sharing",
+                // Запасная ссылка на ВК Видео (показывается, только если videoEmbedUrl заполнено)
+                vkFallbackUrl: "https://vk.ru/video419540954_456239446?list=ln-Oxvxq40p9mZT6zt5wx",
+                // Фото-тизер (показывается, пока ссылки нет, или как обложка для обычной ссылки VK)
                 teaserPhotoUrl: "images/T1.png",
                 caption: "Скоро Новый год"
             },
@@ -602,9 +615,11 @@
                 theme: "aleksey",
                 type: "video",
                 greeting: "С Новым годом, Алексей",
-                subtitle: "Твой подарок скоро будет добавлен",
-                // Вставьте embed-ссылку на видео (YouTube / VK Video / Rutube)
-                videoEmbedUrl: "",
+                subtitle: "Твой подарок готов",
+                // Вставьте embed-ссылку на видео (YouTube / VK Video / Rutube / Google Диск)
+                videoEmbedUrl: "https://drive.google.com/file/d/1cQ3n4RhV6K-oyImUSNFwRZrwlIgVJLVy/view?usp=sharing",
+                // Запасная ссылка на ВК Видео (показывается, только если videoEmbedUrl заполнено)
+                vkFallbackUrl: "https://vk.ru/video419540954_456239445?list=ln-JZEzxQlBgkFOg1nX7d",
                 // Фото-тизер, которое показывается, пока ссылка на видео пустая
                 teaserPhotoUrl: "images/T2.png",
                 caption: "Хорошего 2027 года"
@@ -713,9 +728,13 @@
         /* =====================================================================
            УПРАВЛЕНИЕ ЭКРАНАМИ И ТЕМАМИ
            ===================================================================== */
+        // Время открытия видео-подарков: Новый год 2027 по UTC+05:00
+        const VIDEO_UNLOCK_TIME = new Date('2027-01-01T00:00:00+05:00').getTime();
+
         let currentUser = null;
         let currentQuestionIndex = 0;
         let toastTimer = null;
+        let videoCountdownTimer = null;
 
         const screens = {
             entry: document.getElementById('entry-screen'),
@@ -739,6 +758,11 @@
 
         function goBack() {
             setTheme('start');
+            if (videoCountdownTimer) {
+                clearInterval(videoCountdownTimer);
+                videoCountdownTimer = null;
+            }
+            document.getElementById('video-container').innerHTML = '';
             document.getElementById('name-input').value = '';
             document.getElementById('error-msg').classList.add('opacity-0');
             showScreen('entry');
@@ -810,34 +834,183 @@
         /* =====================================================================
            ВИДЕО-ПОДАРОК (Эвелина и Алексей)
            ===================================================================== */
+        function padTime(num) {
+            return String(num).padStart(2, '0');
+        }
+
         function openVideoScreen(user) {
+            if (videoCountdownTimer) {
+                clearInterval(videoCountdownTimer);
+                videoCountdownTimer = null;
+            }
+
             document.getElementById('video-greeting').textContent = user.greeting;
-            document.getElementById('video-subtitle').textContent = user.subtitle;
             document.getElementById('video-caption').textContent = user.caption;
 
             const container = document.getElementById('video-container');
-            if (user.videoEmbedUrl && user.videoEmbedUrl.trim() !== '') {
+            const vkBtn = document.getElementById('video-vk-btn');
+            const subtitleEl = document.getElementById('video-subtitle');
+            const teaserSrc = user.teaserPhotoUrl || `https://placehold.co/640x360/111827/ffffff?text=${encodeURIComponent('Видео для ' + user.displayName)}`;
+
+            // Если Новый год по UTC+05:00 еще не наступил — показываем тизер и таймер
+            if (Date.now() < VIDEO_UNLOCK_TIME) {
+                subtitleEl.textContent = 'Видео откроется в Новый год ';
+                vkBtn.removeAttribute('href');
+                vkBtn.classList.add('hidden');
+
+                container.innerHTML = `
+                    <div class="relative w-full h-full overflow-hidden">
+                        <img
+                            src="${teaserSrc}"
+                            alt="Тизер видеоклипа для ${user.displayName}"
+                            class="w-full h-full object-cover block scale-105 blur-[2px] brightness-50"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/111827/ffffff?text=${encodeURIComponent('Тизер для ' + user.displayName)}'"
+                        >
+                        <div class="absolute inset-0 bg-black/45 flex flex-col items-center justify-center p-4 text-center">
+                            <span class="text-xs sm:text-sm uppercase tracking-widest text-white/80 font-semibold mb-3">
+                                До открытия подарка
+                            </span>
+                            <div class="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-sm">
+                                <div class="rounded-xl bg-black/60 border border-white/15 py-2.5 sm:py-3 px-1">
+                                    <div id="cd-days" class="text-xl sm:text-3xl font-extrabold text-white tabular-nums">00</div>
+                                    <div class="text-[10px] sm:text-xs text-white/70 uppercase mt-0.5">дн</div>
+                                </div>
+                                <div class="rounded-xl bg-black/60 border border-white/15 py-2.5 sm:py-3 px-1">
+                                    <div id="cd-hours" class="text-xl sm:text-3xl font-extrabold text-white tabular-nums">00</div>
+                                    <div class="text-[10px] sm:text-xs text-white/70 uppercase mt-0.5">ч</div>
+                                </div>
+                                <div class="rounded-xl bg-black/60 border border-white/15 py-2.5 sm:py-3 px-1">
+                                    <div id="cd-mins" class="text-xl sm:text-3xl font-extrabold text-white tabular-nums">00</div>
+                                    <div class="text-[10px] sm:text-xs text-white/70 uppercase mt-0.5">мин</div>
+                                </div>
+                                <div class="rounded-xl bg-black/60 border border-white/15 py-2.5 sm:py-3 px-1">
+                                    <div id="cd-secs" class="text-xl sm:text-3xl font-extrabold text-white tabular-nums">00</div>
+                                    <div class="text-[10px] sm:text-xs text-white/70 uppercase mt-0.5">сек</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const updateCountdown = () => {
+                    const diff = VIDEO_UNLOCK_TIME - Date.now();
+                    if (diff <= 0) {
+                        clearInterval(videoCountdownTimer);
+                        videoCountdownTimer = null;
+                        renderUnlockedVideo(user);
+                        return;
+                    }
+
+                    const totalSec = Math.floor(diff / 1000);
+                    const days = Math.floor(totalSec / 86400);
+                    const hours = Math.floor((totalSec % 86400) / 3600);
+                    const mins = Math.floor((totalSec % 3600) / 60);
+                    const secs = totalSec % 60;
+
+                    const dEl = document.getElementById('cd-days');
+                    const hEl = document.getElementById('cd-hours');
+                    const mEl = document.getElementById('cd-mins');
+                    const sEl = document.getElementById('cd-secs');
+                    if (dEl) dEl.textContent = padTime(days);
+                    if (hEl) hEl.textContent = padTime(hours);
+                    if (mEl) mEl.textContent = padTime(mins);
+                    if (sEl) sEl.textContent = padTime(secs);
+                };
+
+                updateCountdown();
+                videoCountdownTimer = setInterval(updateCountdown, 1000);
+                showScreen('video');
+                return;
+            }
+
+            renderUnlockedVideo(user);
+            showScreen('video');
+        }
+
+        function renderUnlockedVideo(user) {
+            document.getElementById('video-subtitle').textContent = user.subtitle;
+
+            const container = document.getElementById('video-container');
+            const vkBtn = document.getElementById('video-vk-btn');
+            let url = (user.videoEmbedUrl || '').trim();
+            const vkUrl = (user.vkFallbackUrl || '').trim();
+            const teaserSrc = user.teaserPhotoUrl || `https://placehold.co/640x360/111827/ffffff?text=${encodeURIComponent('Видео для ' + user.displayName)}`;
+
+            // Показываем кнопку «ВК Видео» только если видео выложено (есть основная ссылка и ссылка на ВК)
+            if (url !== '' && vkUrl !== '') {
+                vkBtn.href = vkUrl;
+                vkBtn.classList.remove('hidden');
+            } else {
+                vkBtn.removeAttribute('href');
+                vkBtn.classList.add('hidden');
+            }
+
+            // Автоматически превращаем обычную ссылку Google Диска (/view) во встроенный плеер (/preview)
+            const gdriveMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
+            if (gdriveMatch) {
+                url = `https://drive.google.com/file/d/${gdriveMatch[1]}/preview`;
+            }
+
+            const isDirectVideo = /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
+            const isEmbedUrl = /video_ext\.php|youtube\.com\/embed|rutube\.ru\/play\/embed|player\.vimeo\.com|drive\.google\.com\/file\/d\/[^/]+\/preview/i.test(url);
+
+            if (url !== '' && isDirectVideo) {
+                container.innerHTML = `
+                    <video
+                        src="${url}"
+                        poster="${teaserSrc}"
+                        controls
+                        playsinline
+                        class="w-full h-full object-contain bg-black"
+                    ></video>
+                `;
+            } else if (url !== '' && isEmbedUrl) {
                 container.innerHTML = `
                     <iframe
-                        src="${user.videoEmbedUrl}"
+                        src="${url}"
                         class="w-full h-full border-0"
                         allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
                         allowfullscreen
                     ></iframe>
                 `;
+            } else if (url !== '') {
+                // Обычная ссылка (например, vk.ru/video... с доступом по ссылке): показываем обложку с кнопкой запуска
+                container.innerHTML = `
+                    <a
+                        href="${url}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group relative w-full h-full block overflow-hidden no-underline"
+                    >
+                        <img
+                            src="${teaserSrc}"
+                            alt="Видео для ${user.displayName}"
+                            class="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-105"
+                            onerror="this.onerror=null; this.src='https://placehold.co/640x360/111827/ffffff?text=${encodeURIComponent('Смотреть видео')}'"
+                        >
+                        <div class="absolute inset-0 bg-black/45 group-hover:bg-black/35 transition-colors flex flex-col items-center justify-center gap-3 p-4">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-2xl transition-transform duration-300 group-hover:scale-110" style="background: var(--accent-bg);">
+                                <svg class="w-8 h-8 sm:w-9 sm:h-9 text-white ml-1" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            </div>
+                            <span class="px-4 py-1.5 rounded-full bg-black/70 text-white text-xs sm:text-sm font-bold tracking-wide border border-white/20">
+                                Смотреть видео в VK
+                            </span>
+                        </div>
+                    </a>
+                `;
             } else {
-                const teaserSrc = user.teaserPhotoUrl || `https://placehold.co/640x360/111827/ffffff?text=${encodeURIComponent('Скоро здесь будет видео для ' + user.displayName)}`;
                 container.innerHTML = `
                     <img
                         src="${teaserSrc}"
                         alt="Тизер видеоклипа для ${user.displayName}"
                         class="w-full h-full object-cover block"
-                        onerror="this.src='https://placehold.co/640x360/111827/ffffff?text=${encodeURIComponent('Тизер для ' + user.displayName)}'"
+                        onerror="this.onerror=null; this.src='https://placehold.co/640x360/111827/ffffff?text=${encodeURIComponent('Тизер для ' + user.displayName)}'"
                     >
                 `;
             }
 
-            showScreen('video');
             launchConfetti();
         }
 
@@ -963,6 +1136,7 @@
                     input.dataset.col = cIdx;
                     input.autocomplete = 'off';
                     input.spellcheck = false;
+
                     // Жёсткий запрет вставки, контекстного меню и перетаскивания
                     const blockPaste = (e) => {
                         e.preventDefault();
@@ -980,6 +1154,7 @@
                             blockPaste(e);
                         }
                     });
+
                     // Убираем красную подсветку при исправлении
                     input.addEventListener('input', () => {
                         input.classList.remove('cell-wrong', 'cell-correct');
@@ -1037,18 +1212,6 @@
             }
         }
 
-        // Прямое скачивание файла wtf.xlsx из корня сайта
-        function downloadExcelFile() {
-            const a = document.createElement('a');
-            a.style.display = 'none';
-            a.href = 'wtf.xlsx';
-            a.download = 'wtf.xlsx';
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => document.body.removeChild(a), 150);
-            showToast('Скачиваю wtf.xlsx...');
-        }
-
         /* =====================================================================
            ФИНАЛЬНЫЙ ЭКРАН С ПОДАРКОМ
            ===================================================================== */
@@ -1057,6 +1220,7 @@
             const photoEl = document.getElementById('gift-photo');
             photoEl.src = user.photoUrl;
             photoEl.onerror = () => {
+                photoEl.onerror = null;
                 photoEl.src = `https://placehold.co/600x400/111827/ffffff?text=${encodeURIComponent('Подарок для ' + user.displayName)}`;
             };
             document.getElementById('gift-hint').textContent = user.revealHint;
