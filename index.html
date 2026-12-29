@@ -4,14 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Новый год 2027 — Узнай свой подарок</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS для генерации и скачивания реального wtf.xlsx -->
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-    <!-- Google Fonts: Inter -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d2b1d'/%3E%3Crect x='14' y='26' width='36' height='26' rx='4' fill='%23e53935'/%3E%3Crect x='10' y='18' width='44' height='10' rx='3' fill='%23c62828'/%3E%3Crect x='29' y='18' width='6' height='34' fill='%23ffd166'/%3E%3C/svg%3E">
+    <!-- Предзагрузка соединений для ускорения FCP/LCP -->
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter (неблокирующая загрузка) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    </noscript>
 
     <style>
         /* CSS-переменные для плавной смены тем */
@@ -176,7 +181,7 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: var(--bg-gradient);
             color: var(--text-primary);
             min-height: 100vh;
@@ -498,13 +503,14 @@
 
                 <!-- Кнопки действий над таблицей -->
                 <div class="flex flex-wrap items-center gap-3 mb-5">
-                    <button
-                        type="button"
-                        onclick="downloadExcelFile()"
-                        class="theme-btn inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm cursor-pointer"
+                    <a
+                        href="wtf.xlsx"
+                        download="wtf.xlsx"
+                        onclick="showToast('Скачиваю wtf.xlsx...')"
+                        class="theme-btn inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm cursor-pointer no-underline"
                     >
                         Скачать таблицу
-                    </button>
+                    </a>
                     <span class="text-xs text-red-700 font-medium bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
                         В дробных числах можно точку или запятую (0.5 / 0,5)
                     </span>
@@ -592,7 +598,7 @@
             },
             "алексей": {
                 displayName: "Алексей",
-                aliases: ["алексей", "лёша", "леша", "алекс"],
+                aliases: ["алексей", "лёша", "леша", "леха", "алекс", "leksa"],
                 theme: "aleksey",
                 type: "video",
                 greeting: "С Новым годом, Алексей",
@@ -639,7 +645,6 @@
                         wrongFeedback: "Неа, вспоминай"
                     }
                 ],
-                // Замените на реальное фото подарка
                 photoUrl: "images/G3.png",
                 revealTitle: "Попробуй размотай",
                 revealHint: "В тесте были подсказки"
@@ -679,7 +684,6 @@
                         wrongFeedback: "Мимо. Вспомни мои страдания"
                     }
                 ],
-                // Замените на реальное фото подарка
                 photoUrl: "images/G1.png",
                 revealTitle: "Вот твой подарок, Саня",
                 revealHint: "Под Ёлкой"
@@ -700,7 +704,6 @@
                         ["Александр", "1", "Релейщик", "1", "0.5", "м", "Правая рука"]
                     ]
                 },
-                // Замените на реальное фото подарка
                 photoUrl: "images/G2.png",
                 revealTitle: "Вот твой подарок, Анфиса",
                 revealHint: "только ручками, ручками"
@@ -1034,39 +1037,16 @@
             }
         }
 
-        // Генерация и скачивание реального файла wtf.xlsx
+        // Прямое скачивание файла wtf.xlsx из корня сайта
         function downloadExcelFile() {
-            const table = GIFTS_DATA.anfisa.table;
-            const aoa = [table.headers, ...table.rows];
-
-            if (typeof XLSX !== 'undefined') {
-                try {
-                    const wb = XLSX.utils.book_new();
-                    const ws = XLSX.utils.aoa_to_sheet(aoa);
-                    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-                    XLSX.writeFile(wb, 'wtf.xlsx');
-                    showToast('Файл wtf.xlsx скачан.');
-                    return;
-                } catch (err) {
-                    console.error('Ошибка при генерации xlsx:', err);
-                }
-            }
-
-            // Фолбэк в CSV с BOM для Excel, если CDN недоступен или браузер заблокировал xlsx
-            const csv = '\uFEFF' + aoa.map(row => row.map(v => `"${v}"`).join(';')).join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.style.display = 'none';
-            a.href = url;
-            a.download = 'wtf.csv';
+            a.href = 'wtf.xlsx';
+            a.download = 'wtf.xlsx';
             document.body.appendChild(a);
             a.click();
-            setTimeout(() => {
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            }, 150);
-            showToast('Скачан wtf.csv.');
+            setTimeout(() => document.body.removeChild(a), 150);
+            showToast('Скачиваю wtf.xlsx...');
         }
 
         /* =====================================================================
