@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новый год 2027 — Узнай свой подарок</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS для генерации и скачивания реального wtf.xlsx -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS-переменные для плавной смены тем */
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #13402a 0%, #0d2b1d 55%, #071911 100%);
+            --card-bg: rgba(13, 43, 29, 0.78);
+            --card-border: rgba(229, 57, 53, 0.35);
+            --card-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65), 0 0 40px -10px rgba(198, 40, 40, 0.25);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-bg: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+            --accent-text: #ffffff;
+            --accent-solid: #e53935;
+            --accent-soft: rgba(229, 57, 53, 0.16);
+            --accent-border: rgba(229, 57, 53, 0.45);
+            --input-bg: rgba(0, 0, 0, 0.35);
+            --input-text: #ffffff;
+            --input-border: rgba(255, 255, 255, 0.2);
+            --input-placeholder: #94a3b8;
+            --chip-bg: rgba(255, 255, 255, 0.08);
+            --chip-text: #f1f5f9;
+            --chip-border: rgba(255, 255, 255, 0.16);
+            --glow-top: rgba(229, 57, 53, 0.22);
+        }
+
+        /* Персональные палитры */
+        body[data-theme="start"] {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #13402a 0%, #0d2b1d 55%, #071911 100%);
+            --card-bg: rgba(11, 37, 25, 0.82);
+            --card-border: rgba(229, 57, 53, 0.4);
+            --card-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.65), 0 0 45px -10px rgba(198, 40, 40, 0.28);
+            --text-primary: #f8fafc;
+            --text-secondary: #d1e7dd;
+            --accent-bg: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+            --accent-text: #ffffff;
+            --accent-solid: #e53935;
+            --accent-soft: rgba(229, 57, 53, 0.18);
+            --accent-border: rgba(229, 57, 53, 0.45);
+            --input-bg: rgba(5, 20, 13, 0.65);
+            --input-text: #ffffff;
+            --input-border: rgba(255, 255, 255, 0.22);
+            --input-placeholder: #9fb8aa;
+            --chip-bg: rgba(255, 255, 255, 0.08);
+            --chip-text: #e2f1e8;
+            --chip-border: rgba(255, 255, 255, 0.18);
+            --glow-top: rgba(229, 57, 53, 0.24);
+        }
+
+        /* Эвелина: фиолетовый и красный */
+        body[data-theme="evelina"] {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #7b2cbf 0%, #240046 52%, #18002e 100%);
+            --card-bg: rgba(36, 0, 70, 0.78);
+            --card-border: rgba(229, 56, 59, 0.45);
+            --card-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75), 0 0 50px -10px rgba(199, 125, 255, 0.35);
+            --text-primary: #fdf4ff;
+            --text-secondary: #e9d5ff;
+            --accent-bg: linear-gradient(135deg, #e5383b 0%, #9d0208 100%);
+            --accent-text: #ffffff;
+            --accent-solid: #e5383b;
+            --accent-soft: rgba(199, 125, 255, 0.2);
+            --accent-border: rgba(199, 125, 255, 0.45);
+            --input-bg: rgba(16, 0, 32, 0.6);
+            --input-text: #ffffff;
+            --input-border: rgba(199, 125, 255, 0.35);
+            --input-placeholder: #c77dff;
+            --chip-bg: rgba(157, 2, 8, 0.25);
+            --chip-text: #fce7f3;
+            --chip-border: rgba(229, 56, 59, 0.45);
+            --glow-top: rgba(229, 56, 59, 0.28);
+        }
+
+        /* Алексей: строгий тёмный сланец / нуар с янтарно-алым акцентом */
+        body[data-theme="aleksey"] {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #1f2937 0%, #111827 55%, #070a10 100%);
+            --card-bg: rgba(17, 24, 39, 0.85);
+            --card-border: rgba(245, 158, 11, 0.32);
+            --card-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 40px -10px rgba(220, 38, 38, 0.22);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-bg: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+            --accent-text: #ffffff;
+            --accent-solid: #f59e0b;
+            --accent-soft: rgba(245, 158, 11, 0.14);
+            --accent-border: rgba(245, 158, 11, 0.38);
+            --input-bg: rgba(0, 0, 0, 0.5);
+            --input-text: #ffffff;
+            --input-border: rgba(255, 255, 255, 0.16);
+            --input-placeholder: #64748b;
+            --chip-bg: rgba(255, 255, 255, 0.08);
+            --chip-text: #f1f5f9;
+            --chip-border: rgba(255, 255, 255, 0.18);
+            --glow-top: rgba(245, 158, 11, 0.18);
+        }
+
+        /* Егор: тёмно-синий и золотой */
+        body[data-theme="egor"] {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #1d3557 0%, #112240 50%, #0a192f 100%);
+            --card-bg: rgba(17, 34, 64, 0.86);
+            --card-border: rgba(212, 175, 55, 0.45);
+            --card-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.78), 0 0 45px -10px rgba(212, 175, 55, 0.25);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-bg: linear-gradient(135deg, #ffd166 0%, #d4af37 100%);
+            --accent-text: #0a192f;
+            --accent-solid: #d4af37;
+            --accent-soft: rgba(212, 175, 55, 0.16);
+            --accent-border: rgba(255, 209, 102, 0.45);
+            --input-bg: rgba(10, 25, 47, 0.7);
+            --input-text: #ffffff;
+            --input-border: rgba(212, 175, 55, 0.35);
+            --input-placeholder: #94a3b8;
+            --chip-bg: rgba(212, 175, 55, 0.15);
+            --chip-text: #ffd166;
+            --chip-border: rgba(212, 175, 55, 0.4);
+            --glow-top: rgba(212, 175, 55, 0.22);
+        }
+
+        /* Саня: яркий оранжевый и белый */
+        body[data-theme="sanya"] {
+            --bg-gradient: linear-gradient(145deg, #ff6d00 0%, #ff9100 50%, #ffab40 100%);
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --card-border: rgba(255, 109, 0, 0.35);
+            --card-shadow: 0 25px 60px -15px rgba(154, 52, 18, 0.38), 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+            --text-primary: #1c1917;
+            --text-secondary: #57534e;
+            --accent-bg: linear-gradient(135deg, #ff6d00 0%, #e65100 100%);
+            --accent-text: #ffffff;
+            --accent-solid: #ff6d00;
+            --accent-soft: rgba(255, 109, 0, 0.12);
+            --accent-border: rgba(255, 109, 0, 0.4);
+            --input-bg: #f8f9fa;
+            --input-text: #1c1917;
+            --input-border: #fdba74;
+            --input-placeholder: #a8a29e;
+            --chip-bg: #fff7ed;
+            --chip-text: #c2410c;
+            --chip-border: #fdba74;
+            --glow-top: rgba(255, 255, 255, 0.35);
+        }
+
+        /* Анфиса: чистый белый и красный */
+        body[data-theme="anfisa"] {
+            --bg-gradient: linear-gradient(160deg, #ffffff 0%, #fdfdfd 60%, #ffebee 100%);
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --card-border: rgba(211, 47, 47, 0.35);
+            --card-shadow: 0 20px 50px -15px rgba(183, 28, 28, 0.18), 0 4px 16px rgba(0, 0, 0, 0.06);
+            --text-primary: #18181b;
+            --text-secondary: #52525b;
+            --accent-bg: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+            --accent-text: #ffffff;
+            --accent-solid: #d32f2f;
+            --accent-soft: rgba(211, 47, 47, 0.08);
+            --accent-border: rgba(211, 47, 47, 0.4);
+            --input-bg: #ffffff;
+            --input-text: #18181b;
+            --input-border: #ef9a9a;
+            --input-placeholder: #a1a1aa;
+            --chip-bg: #ffebee;
+            --chip-text: #b71c1c;
+            --chip-border: #ef9a9a;
+            --glow-top: rgba(211, 47, 47, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            margin: 0;
+            transition: background 0.6s ease, color 0.4s ease;
+        }
+
+        .theme-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid var(--card-border);
+            box-shadow: var(--card-shadow);
+            transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        .theme-text-primary { color: var(--text-primary); }
+        .theme-text-secondary { color: var(--text-secondary); }
+
+        .theme-btn {
+            background: var(--accent-bg);
+            color: var(--accent-text);
+            box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+        }
+        .theme-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+        .theme-btn:active {
+            transform: translateY(0);
+        }
+
+        .theme-btn-ghost {
+            background: var(--chip-bg);
+            color: var(--chip-text);
+            border: 1px solid var(--chip-border);
+            transition: all 0.2s ease;
+        }
+        .theme-btn-ghost:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .theme-badge {
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            color: var(--accent-solid);
+        }
+        body[data-theme="start"] .theme-badge,
+        body[data-theme="evelina"] .theme-badge,
+        body[data-theme="aleksey"] .theme-badge {
+            color: #f8fafc;
+        }
+
+        .theme-input {
+            background: var(--input-bg);
+            color: var(--input-text);
+            border: 1.5px solid var(--input-border);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .theme-input::placeholder {
+            color: var(--input-placeholder);
+        }
+        .theme-input:focus {
+            outline: none;
+            border-color: var(--accent-solid);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .option-btn {
+            background: var(--chip-bg);
+            color: var(--text-primary);
+            border: 1.5px solid var(--chip-border);
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent-solid);
+            background: var(--accent-soft);
+            transform: translateX(4px);
+        }
+
+        /* Таблица для Анфисы: белые ячейки с красной обводкой */
+        .anfisa-table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 760px;
+            background: #ffffff;
+        }
+        .anfisa-table th {
+            background: #d32f2f;
+            color: #ffffff;
+            border: 2px solid #b71c1c;
+            padding: 10px 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+            user-select: all;
+        }
+        .anfisa-table td {
+            border: 2px solid #d32f2f;
+            padding: 0;
+            background: #ffffff;
+        }
+        .anfisa-cell-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 8px;
+            border: none;
+            background: #ffffff;
+            color: #18181b;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-align: center;
+            outline: none;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .anfisa-cell-input:focus {
+            background: #fff5f5;
+            box-shadow: inset 0 0 0 2px #b71c1c;
+        }
+        .anfisa-cell-input.cell-correct {
+            background: #ecfdf5 !important;
+            box-shadow: inset 0 0 0 2px #10b981 !important;
+            color: #065f46;
+        }
+        .anfisa-cell-input.cell-wrong {
+            background: #fee2e2 !important;
+            box-shadow: inset 0 0 0 2px #b71c1c !important;
+            color: #991b1b;
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* Переходы экранов */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px) scale(0.985);
+            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Анимация встряски */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Тост-уведомление при попытке вставки */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 60;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+        }
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+        #top-glow {
+            background: var(--glow-top);
+            transition: background 0.6s ease;
+        }
+    </style>
+</head>
+<body data-theme="start" class="relative flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Снег на фоне -->
+    <canvas id="bg-canvas"></canvas>
+    <!-- Конфетти при открытии подарка -->
+    <canvas id="confetti-canvas"></canvas>
+    <!-- Верхнее декоративное свечение -->
+    <div id="top-glow" class="fixed top-[-140px] left-1/2 -translate-x-1/2 w-[560px] h-[320px] blur-[110px] rounded-full pointer-events-none z-0"></div>
+
+    <!-- Тост при попытке вставки в таблицу -->
+    <div id="toast" class="max-w-md w-[calc(100%-2rem)] px-5 py-3.5 rounded-2xl bg-red-700 text-white font-semibold text-sm text-center shadow-2xl border-2 border-white">
+        Вставка отключена. Заполняй вручную, ячейка за ячейкой.
+    </div>
+
+    <!-- Главный контейнер -->
+    <main class="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center">
+
+        <!-- 1. ЭКРАН ВХОДА (Новый год 2027: зелёный + красный) -->
+        <section id="entry-screen" class="screen active flex-col items-center w-full max-w-md">
+            <div class="theme-card w-full rounded-3xl p-7 sm:p-9 text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full theme-badge text-xs font-bold uppercase tracking-wider mb-4">
+                    Новый год 2027
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight theme-text-primary mb-2">
+                    Кто ты? Введи своё имя
+                </h1>
+                <p class="text-sm sm:text-base theme-text-secondary mb-7 leading-relaxed">
+                    Введи имя, чтобы пройти задание и узнать, какой подарок твой.
+                </p>
+
+                <form id="name-form" class="space-y-4">
+                    <input
+                        type="text"
+                        id="name-input"
+                        placeholder="Введи своё имя"
+                        autocomplete="off"
+                        class="theme-input w-full px-5 py-4 rounded-2xl text-center text-lg font-medium"
+                    >
+
+                    <p id="error-msg" class="text-rose-300 text-sm min-h-[20px] transition-opacity duration-300 opacity-0"></p>
+
+                    <button
+                        type="submit"
+                        class="theme-btn w-full py-4 rounded-2xl font-bold text-base sm:text-lg tracking-wide cursor-pointer"
+                    >
+                        Открыть
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. ЭКРАН ВИДЕО-ПОДАРКА (Эвелина и Алексей) -->
+        <section id="video-screen" class="screen flex-col items-center w-full max-w-2xl">
+            <div class="theme-card w-full rounded-3xl p-6 sm:p-9 text-center">
+                <span class="inline-block px-3.5 py-1 rounded-full theme-badge text-xs font-bold uppercase tracking-wider mb-3">
+                    Персональный Подарок
+                </span>
+                <h2 id="video-greeting" class="text-2xl sm:text-3xl font-extrabold theme-text-primary mb-2"></h2>
+                <p id="video-subtitle" class="text-sm sm:text-base theme-text-secondary mb-6"></p>
+
+                <div id="video-container" class="w-full aspect-video rounded-2xl overflow-hidden bg-black/50 border border-white/15 shadow-xl mb-6 flex items-center justify-center"></div>
+
+                <p id="video-caption" class="text-sm theme-text-primary opacity-90 rounded-2xl p-4 mb-6 leading-relaxed" style="background: var(--accent-soft); border: 1px solid var(--accent-border);"></p>
+
+                <button onclick="goBack()" class="theme-btn-ghost w-full sm:w-auto px-7 py-3 rounded-xl font-semibold text-sm cursor-pointer">
+                    ← Вернуться назад
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. ЭКРАН КВИЗА (Егор и Саня) -->
+        <section id="quiz-screen" class="screen flex-col items-center w-full max-w-lg">
+            <div id="quiz-card" class="theme-card w-full rounded-3xl p-6 sm:p-8">
+                <div class="flex items-center justify-between mb-4">
+                    <span id="quiz-name-badge" class="px-3 py-1 rounded-full theme-badge text-xs font-bold uppercase tracking-wide"></span>
+                    <span id="quiz-progress-text" class="text-xs sm:text-sm theme-text-secondary font-semibold"></span>
+                </div>
+
+                <!-- Полоска прогресса -->
+                <div class="w-full h-2 rounded-full overflow-hidden mb-6" style="background: var(--chip-bg);">
+                    <div id="quiz-progress-bar" class="h-full transition-all duration-500 ease-out" style="width: 25%; background: var(--accent-bg);"></div>
+                </div>
+
+                <p id="quiz-greeting" class="text-sm theme-text-secondary font-medium mb-1"></p>
+                <h3 id="quiz-question" class="text-xl sm:text-2xl font-extrabold theme-text-primary mb-6 leading-snug"></h3>
+
+                <!-- Варианты ответов -->
+                <div id="quiz-options" class="space-y-3 mb-4"></div>
+
+                <!-- Комментарий после ответа -->
+                <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm font-medium leading-relaxed mb-5"></div>
+
+                <div class="flex items-center justify-between gap-3 pt-2">
+                    <button onclick="goBack()" class="theme-btn-ghost px-5 py-3 rounded-xl text-sm font-semibold cursor-pointer">
+                        Назад
+                    </button>
+                    <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden theme-btn px-7 py-3 rounded-xl font-bold text-sm cursor-pointer">
+                        Дальше
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ЭКРАН МИНИ-ИГРЫ С ТАБЛИЦЕЙ (Анфиса) -->
+        <section id="table-screen" class="screen flex-col items-center w-full max-w-4xl">
+            <div class="theme-card w-full rounded-3xl p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <span class="px-3.5 py-1 rounded-full theme-badge text-xs font-bold uppercase tracking-wider">
+                        Ежемесячное задание
+                    </span>
+                    <button onclick="goBack()" class="theme-btn-ghost px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">
+                        Назад
+                    </button>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-2">
+                    Привет, Анфиса. Перенеси таблицу
+                </h2>
+                <p class="text-sm sm:text-base text-zinc-600 mb-5 leading-relaxed">
+                    Скачай файл <strong class="text-red-700">wtf.xlsx</strong> и перенеси все данные на сайт <strong>ячейка за ячейкой</strong>. Вставка через Ctrl+V, Cmd+V, Shift+Insert, правую кнопку мыши и перетаскивание отключена.
+                </p>
+
+                <!-- Кнопки действий над таблицей -->
+                <div class="flex flex-wrap items-center gap-3 mb-5">
+                    <button
+                        type="button"
+                        onclick="downloadExcelFile()"
+                        class="theme-btn inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm cursor-pointer"
+                    >
+                        Скачать таблицу
+                    </button>
+                    <span class="text-xs text-red-700 font-medium bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
+                        В дробных числах можно точку или запятую (0.5 / 0,5)
+                    </span>
+                </div>
+
+                <!-- Контейнер таблицы с горизонтальным скроллом на телефонах -->
+                <div class="w-full overflow-x-auto rounded-2xl border-2 border-red-700 shadow-md mb-5">
+                    <table id="anfisa-grid" class="anfisa-table">
+                        <!-- Генерируется через JS из GIFTS_DATA.anfisa.table -->
+                    </table>
+                </div>
+
+                <!-- Статус проверки -->
+                <div id="table-status" class="hidden rounded-2xl p-4 text-sm font-semibold mb-5"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button
+                        type="button"
+                        onclick="clearTableInputs()"
+                        class="theme-btn-ghost px-5 py-3 rounded-xl text-sm font-semibold cursor-pointer"
+                    >
+                        Очистить ячейки
+                    </button>
+                    <button
+                        type="button"
+                        onclick="checkAnfisaTable()"
+                        class="theme-btn px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base cursor-pointer"
+                    >
+                        Проверить
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ФИНАЛЬНЫЙ ЭКРАН С ФОТО ПОДАРКА -->
+        <section id="gift-screen" class="screen flex-col items-center w-full max-w-lg">
+            <div class="theme-card w-full rounded-3xl p-6 sm:p-8 text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full theme-badge text-xs font-bold uppercase tracking-wider mb-4">
+                    Подарок открыт
+                </div>
+
+                <h2 id="gift-title" class="text-2xl sm:text-3xl font-extrabold theme-text-primary mb-5"></h2>
+
+                <div class="w-full rounded-2xl overflow-hidden mb-6 shadow-xl" style="border: 2px solid var(--accent-border);">
+                    <img
+                        id="gift-photo"
+                        src=""
+                        alt="Фото твоего подарка"
+                        class="w-full h-auto max-h-[360px] object-cover block"
+                    >
+                </div>
+
+                <div class="rounded-2xl p-4 sm:p-5 mb-6 text-left" style="background: var(--accent-soft); border: 1px solid var(--accent-border);">
+                    <div class="text-xs uppercase tracking-wider font-bold mb-1" style="color: var(--accent-solid);">
+                        Подсказка:
+                    </div>
+                    <p id="gift-hint" class="text-sm sm:text-base theme-text-primary leading-relaxed"></p>
+                </div>
+
+                <button onclick="goBack()" class="theme-btn-ghost w-full sm:w-auto px-8 py-3 rounded-xl font-semibold text-sm cursor-pointer">
+                    Назад
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =====================================================================
+           ВСЕ РЕДАКТИРУЕМЫЕ ДАННЫЕ СОБРАНЫ ЗДЕСЬ (GIFTS_DATA)
+           ===================================================================== */
+        const GIFTS_DATA = {
+            "эвелина": {
+                displayName: "Эвелина",
+                aliases: ["эвелина", "эля", "эвелин"],
+                theme: "evelina",
+                type: "video",
+                greeting: "С Новым годом, Эвелина",
+                subtitle: "Твой подарок скоро будет добавлен",
+                // Вставьте embed-ссылку на видео (YouTube / VK Video / Rutube)
+                videoEmbedUrl: "",
+                // Фото-тизер, которое показывается, пока ссылка на видео пустая
+                teaserPhotoUrl: "images/T1.png",
+                caption: "Скоро Новый год"
+            },
+            "алексей": {
+                displayName: "Алексей",
+                aliases: ["алексей", "лёша", "леша", "алекс"],
+                theme: "aleksey",
+                type: "video",
+                greeting: "С Новым годом, Алексей",
+                subtitle: "Твой подарок скоро будет добавлен",
+                // Вставьте embed-ссылку на видео (YouTube / VK Video / Rutube)
+                videoEmbedUrl: "",
+                // Фото-тизер, которое показывается, пока ссылка на видео пустая
+                teaserPhotoUrl: "images/T2.png",
+                caption: "Хорошего 2027 года"
+            },
+            "егор": {
+                displayName: "Егор",
+                aliases: ["егор", "егорка"],
+                theme: "egor",
+                type: "quiz",
+                greeting: "Егор, ответь на 4 вопроса, чтобы открыть подарок:",
+                questions: [
+                    {
+                        question: "Ромин любимый боец в Brawl Stars?",
+                        options: ["Шелли4", "Ева5", "Спайк1", "Ворон2"],
+                        correctIndex: 1,
+                        rightFeedback: "Перс конечно так себе",
+                        wrongFeedback: "Не, ну ты че"
+                    },
+                    {
+                        question: "Знак зодиака Анфисы?",
+                        options: ["Лев1", "Дева4", "Весы4", "Скорпион8"],
+                        correctIndex: 1,
+                        rightFeedback: "Хорош, не забыл",
+                        wrongFeedback: "Опасно, Егор. Очень опасно так ошибаться"
+                    },
+                    {
+                        question: "Какую книгу тебе подарили?",
+                        options: ["451 градус по Фаренгейту1", "Искусство войны4", "Дюна5", "Ведьмак4"],
+                        correctIndex: 1,
+                        rightFeedback: "Сунь-цзы гордится тобой",
+                        wrongFeedback: "Ты её хоть открывал?"
+                    },
+                    {
+                        question: "О чем ты сказал «поздно»?",
+                        options: ["Подушка1", "Майка2", "Подик3", "Год оф вар4"],
+                        correctIndex: 3,
+                        rightFeedback: "Кратос не придет на Новый год",
+                        wrongFeedback: "Неа, вспоминай"
+                    }
+                ],
+                // Замените на реальное фото подарка
+                photoUrl: "images/G3.png",
+                revealTitle: "Попробуй размотай",
+                revealHint: "В тесте были подсказки"
+            },
+            "саня": {
+                displayName: "Саня",
+                aliases: ["саня", "саша", "александр"],
+                theme: "sanya",
+                type: "quiz",
+                greeting: "Саня, ответь на 4 вопроса, чтобы открыть подарок:",
+                questions: [
+                    {
+                        question: "Сколько литров ты выпьешь?",
+                        options: ["1 литр", "2 литра", "5 литров", "Сколько влезет"],
+                        anyCorrect: true,
+                        rightFeedback: "Алкаш"
+                    },
+                    {
+                        question: "Когда ты со мной познакомился?",
+                        options: ["В 2020", "В 2021", "В 2022", "В 2023"],
+                        correctIndex: 2,
+                        rightFeedback: "2022. Все еще помнишь",
+                        wrongFeedback: "Серьезно? Ты забыл дату начала новой эры?"
+                    },
+                    {
+                        question: "Кто такой фокусник?",
+                        options: ["Иллюзионист", "Человек с Ford Focus", "Человек, который держит фокус", "Студент"],
+                        correctIndex: 1,
+                        rightFeedback: "Все еще мечтаешь?",
+                        wrongFeedback: "Не-не-не, глупый чтоль"
+                    },
+                    {
+                        question: "Какую игру я не мог пройти?",
+                        options: ["Dark Souls", "Shadow of the Colossus", "Cuphead", "Elden Ring"],
+                        correctIndex: 1,
+                        rightFeedback: "Да, эти гиганты в Shadow of the Colossus потрепали нервы.",
+                        wrongFeedback: "Мимо. Вспомни мои страдания"
+                    }
+                ],
+                // Замените на реальное фото подарка
+                photoUrl: "images/G1.png",
+                revealTitle: "Вот твой подарок, Саня",
+                revealHint: "Под Ёлкой"
+            },
+            "анфиса": {
+                displayName: "Анфиса",
+                aliases: ["анфиса", "фиса"],
+                theme: "anfisa",
+                type: "table",
+                // Точные данные из файла wtf.xlsx (сохранены оригинальные опечатки)
+                table: {
+                    headers: ["Имя", "права", "Специальность", "Работает", "до коца обучения", "пол", "пара"],
+                    rows: [
+                        ["Анфиса", "1", "Программист", "1", "0.5", "ж", "Егор"],
+                        ["Егор", "", "Геодезист", "", "1.5", "м", "Анфиса"],
+                        ["Евгений", "", "Программист", "1", "0.5", "м", "Эвелина"],
+                        ["Эвелина", "", "Геолог", "1", "5.5", "ж", "Евгений"],
+                        ["Александр", "1", "Релейщик", "1", "0.5", "м", "Правая рука"]
+                    ]
+                },
+                // Замените на реальное фото подарка
+                photoUrl: "images/G2.png",
+                revealTitle: "Вот твой подарок, Анфиса",
+                revealHint: "только ручками, ручками"
+            }
+        };
+
+        /* =====================================================================
+           УПРАВЛЕНИЕ ЭКРАНАМИ И ТЕМАМИ
+           ===================================================================== */
+        let currentUser = null;
+        let currentQuestionIndex = 0;
+        let toastTimer = null;
+
+        const screens = {
+            entry: document.getElementById('entry-screen'),
+            video: document.getElementById('video-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            table: document.getElementById('table-screen'),
+            gift: document.getElementById('gift-screen')
+        };
+
+        function setTheme(themeName) {
+            document.body.setAttribute('data-theme', themeName);
+        }
+
+        function showScreen(name) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            requestAnimationFrame(() => {
+                screens[name].classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        function goBack() {
+            setTheme('start');
+            document.getElementById('name-input').value = '';
+            document.getElementById('error-msg').classList.add('opacity-0');
+            showScreen('entry');
+        }
+
+        function quickFill(name) {
+            document.getElementById('name-input').value = name;
+            document.getElementById('name-form').dispatchEvent(new Event('submit'));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        // Обработка ввода имени
+        document.getElementById('name-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('name-input');
+            const errorEl = document.getElementById('error-msg');
+            const rawName = inputEl.value.trim().toLowerCase();
+
+            if (!rawName) {
+                errorEl.textContent = 'Введи имя.';
+                errorEl.classList.remove('opacity-0');
+                triggerShake(inputEl);
+                return;
+            }
+
+            let matched = null;
+            for (const key in GIFTS_DATA) {
+                const person = GIFTS_DATA[key];
+                if (key === rawName || (person.aliases && person.aliases.includes(rawName))) {
+                    matched = person;
+                    break;
+                }
+            }
+
+            if (!matched) {
+                errorEl.textContent = 'Походу ты без подарка.';
+                errorEl.classList.remove('opacity-0');
+                triggerShake(inputEl);
+                return;
+            }
+
+            errorEl.classList.add('opacity-0');
+            currentUser = matched;
+            setTheme(matched.theme);
+
+            if (matched.type === 'video') {
+                openVideoScreen(matched);
+            } else if (matched.type === 'quiz') {
+                currentQuestionIndex = 0;
+                openQuizScreen(matched);
+            } else if (matched.type === 'table') {
+                openTableScreen(matched);
+            }
+        });
+
+        function triggerShake(el) {
+            el.classList.remove('shake');
+            void el.offsetWidth;
+            el.classList.add('shake');
+        }
+
+        /* =====================================================================
+           ВИДЕО-ПОДАРОК (Эвелина и Алексей)
+           ===================================================================== */
+        function openVideoScreen(user) {
+            document.getElementById('video-greeting').textContent = user.greeting;
+            document.getElementById('video-subtitle').textContent = user.subtitle;
+            document.getElementById('video-caption').textContent = user.caption;
+
+            const container = document.getElementById('video-container');
+            if (user.videoEmbedUrl && user.videoEmbedUrl.trim() !== '') {
+                container.innerHTML = `
+                    <iframe
+                        src="${user.videoEmbedUrl}"
+                        class="w-full h-full border-0"
+                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                        allowfullscreen
+                    ></iframe>
+                `;
+            } else {
+                const teaserSrc = user.teaserPhotoUrl || `https://placehold.co/640x360/111827/ffffff?text=${encodeURIComponent('Скоро здесь будет видео для ' + user.displayName)}`;
+                container.innerHTML = `
+                    <img
+                        src="${teaserSrc}"
+                        alt="Тизер видеоклипа для ${user.displayName}"
+                        class="w-full h-full object-cover block"
+                        onerror="this.src='https://placehold.co/640x360/111827/ffffff?text=${encodeURIComponent('Тизер для ' + user.displayName)}'"
+                    >
+                `;
+            }
+
+            showScreen('video');
+            launchConfetti();
+        }
+
+        /* =====================================================================
+           КВИЗ (Егор и Саня)
+           ===================================================================== */
+        function openQuizScreen(user) {
+            document.getElementById('quiz-name-badge').textContent = user.displayName;
+            document.getElementById('quiz-greeting').textContent = user.greeting;
+            renderQuestion();
+            showScreen('quiz');
+        }
+
+        function renderQuestion() {
+            const total = currentUser.questions.length;
+            const q = currentUser.questions[currentQuestionIndex];
+
+            document.getElementById('quiz-progress-text').textContent = `Вопрос ${currentQuestionIndex + 1} из ${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+            document.getElementById('quiz-question').textContent = q.question;
+
+            const optionsEl = document.getElementById('quiz-options');
+            optionsEl.innerHTML = '';
+
+            const feedbackEl = document.getElementById('quiz-feedback');
+            feedbackEl.classList.add('hidden');
+            feedbackEl.textContent = '';
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.add('hidden');
+            nextBtn.textContent = (currentQuestionIndex === total - 1) ? 'Открыть подарок' : 'Дальше';
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = optText;
+                btn.className = 'option-btn w-full text-left px-5 py-3.5 rounded-2xl font-semibold text-sm sm:text-base cursor-pointer';
+                btn.onclick = () => selectAnswer(idx, btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, clickedBtn) {
+            const q = currentUser.questions[currentQuestionIndex];
+            const isCorrect = q.anyCorrect === true || selectedIndex === q.correctIndex;
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const nextBtn = document.getElementById('quiz-next-btn');
+
+            if (isCorrect) {
+                const allBtns = document.getElementById('quiz-options').querySelectorAll('button');
+                allBtns.forEach(b => b.disabled = true);
+
+                clickedBtn.style.background = '#10b981';
+                clickedBtn.style.borderColor = '#059669';
+                clickedBtn.style.color = '#ffffff';
+
+                feedbackEl.className = 'rounded-2xl p-4 text-sm font-semibold leading-relaxed mb-5 bg-emerald-500/20 border border-emerald-500/50 text-emerald-100';
+                if (currentUser.theme === 'sanya') {
+                    feedbackEl.classList.remove('text-emerald-100');
+                    feedbackEl.classList.add('text-emerald-900');
+                }
+                feedbackEl.textContent = q.rightFeedback || 'Верно.';
+                nextBtn.classList.remove('hidden');
+            } else {
+                clickedBtn.style.background = 'rgba(220, 38, 38, 0.25)';
+                clickedBtn.style.borderColor = '#ef4444';
+                triggerShake(document.getElementById('quiz-card'));
+
+                feedbackEl.className = 'rounded-2xl p-4 text-sm font-semibold leading-relaxed mb-5 bg-red-500/20 border border-red-500/50 text-red-100';
+                if (currentUser.theme === 'sanya') {
+                    feedbackEl.classList.remove('text-red-100');
+                    feedbackEl.classList.add('text-red-900');
+                }
+                feedbackEl.textContent = q.wrongFeedback || 'Неправильно, попробуй еще раз.';
+                nextBtn.classList.add('hidden');
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < currentUser.questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                openGiftScreen(currentUser);
+            }
+        }
+
+        /* =====================================================================
+           МИНИ-ИГРА С ТАБЛИЦЕЙ (Анфиса)
+           ===================================================================== */
+        function openTableScreen(user) {
+            buildAnfisaTable(user.table);
+            const status = document.getElementById('table-status');
+            status.classList.add('hidden');
+            showScreen('table');
+        }
+
+        function buildAnfisaTable(tableData) {
+            const tableEl = document.getElementById('anfisa-grid');
+            tableEl.innerHTML = '';
+
+            // Заголовки (только чтение)
+            const thead = document.createElement('thead');
+            const headRow = document.createElement('tr');
+            tableData.headers.forEach(h => {
+                const th = document.createElement('th');
+                th.textContent = h;
+                headRow.appendChild(th);
+            });
+            thead.appendChild(headRow);
+            tableEl.appendChild(thead);
+
+            // Редактируемые строки с жёсткой защитой от вставки
+            const tbody = document.createElement('tbody');
+            tableData.rows.forEach((row, rIdx) => {
+                const tr = document.createElement('tr');
+                row.forEach((_, cIdx) => {
+                    const td = document.createElement('td');
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'anfisa-cell-input';
+                    input.dataset.row = rIdx;
+                    input.dataset.col = cIdx;
+                    input.autocomplete = 'off';
+                    input.spellcheck = false;
+                    // Жёсткий запрет вставки, контекстного меню и перетаскивания
+                    const blockPaste = (e) => {
+                        e.preventDefault();
+                        triggerShake(input);
+                        showToast('Ага, щас. Никакого Ctrl+V, ручками, Анфиса, ручками.');
+                    };
+                    input.addEventListener('paste', blockPaste);
+                    input.addEventListener('drop', blockPaste);
+                    input.addEventListener('contextmenu', blockPaste);
+                    input.addEventListener('keydown', (e) => {
+                        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+                            blockPaste(e);
+                        }
+                        if (e.shiftKey && e.key === 'Insert') {
+                            blockPaste(e);
+                        }
+                    });
+                    // Убираем красную подсветку при исправлении
+                    input.addEventListener('input', () => {
+                        input.classList.remove('cell-wrong', 'cell-correct');
+                    });
+
+                    td.appendChild(input);
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+            tableEl.appendChild(tbody);
+        }
+
+        function clearTableInputs() {
+            const inputs = document.querySelectorAll('.anfisa-cell-input');
+            inputs.forEach(inp => {
+                inp.value = '';
+                inp.classList.remove('cell-wrong', 'cell-correct');
+            });
+            document.getElementById('table-status').classList.add('hidden');
+        }
+
+        function normalizeCell(val) {
+            return val.trim().toLowerCase().replace(',', '.');
+        }
+
+        function checkAnfisaTable() {
+            const expectedRows = currentUser.table.rows;
+            const inputs = document.querySelectorAll('.anfisa-cell-input');
+            let wrongCount = 0;
+
+            inputs.forEach(inp => {
+                const r = Number(inp.dataset.row);
+                const c = Number(inp.dataset.col);
+                const expected = normalizeCell(expectedRows[r][c]);
+                const actual = normalizeCell(inp.value);
+
+                inp.classList.remove('cell-wrong', 'cell-correct');
+                if (actual === expected) {
+                    inp.classList.add('cell-correct');
+                } else {
+                    inp.classList.add('cell-wrong');
+                    wrongCount++;
+                }
+            });
+
+            const status = document.getElementById('table-status');
+            if (wrongCount === 0) {
+                status.className = 'rounded-2xl p-4 text-sm font-bold mb-5 bg-emerald-50 border-2 border-emerald-500 text-emerald-800';
+                status.textContent = 'Все ячейки заполнены верно. Открываю подарок...';
+                setTimeout(() => openGiftScreen(currentUser), 650);
+            } else {
+                status.className = 'rounded-2xl p-4 text-sm font-bold mb-5 bg-red-50 border-2 border-red-500 text-red-800';
+                status.textContent = `Найдено ошибок: ${wrongCount}. Проверь подсвеченные ячейки (пустые ячейки должны остаться пустыми).`;
+            }
+        }
+
+        // Генерация и скачивание реального файла wtf.xlsx
+        function downloadExcelFile() {
+            const table = GIFTS_DATA.anfisa.table;
+            const aoa = [table.headers, ...table.rows];
+
+            if (typeof XLSX !== 'undefined') {
+                try {
+                    const wb = XLSX.utils.book_new();
+                    const ws = XLSX.utils.aoa_to_sheet(aoa);
+                    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+                    XLSX.writeFile(wb, 'wtf.xlsx');
+                    showToast('Файл wtf.xlsx скачан.');
+                    return;
+                } catch (err) {
+                    console.error('Ошибка при генерации xlsx:', err);
+                }
+            }
+
+            // Фолбэк в CSV с BOM для Excel, если CDN недоступен или браузер заблокировал xlsx
+            const csv = '\uFEFF' + aoa.map(row => row.map(v => `"${v}"`).join(';')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'wtf.csv';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 150);
+            showToast('Скачан wtf.csv.');
+        }
+
+        /* =====================================================================
+           ФИНАЛЬНЫЙ ЭКРАН С ПОДАРКОМ
+           ===================================================================== */
+        function openGiftScreen(user) {
+            document.getElementById('gift-title').textContent = user.revealTitle;
+            const photoEl = document.getElementById('gift-photo');
+            photoEl.src = user.photoUrl;
+            photoEl.onerror = () => {
+                photoEl.src = `https://placehold.co/600x400/111827/ffffff?text=${encodeURIComponent('Подарок для ' + user.displayName)}`;
+            };
+            document.getElementById('gift-hint').textContent = user.revealHint;
+
+            showScreen('gift');
+            launchConfetti();
+        }
+
+        /* =====================================================================
+           СНЕГ НА ФОНЕ
+           ===================================================================== */
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let snowflakes = [];
+
+        function resizeCanvases() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+
+        function initSnow() {
+            snowflakes = [];
+            const count = Math.min(75, Math.floor(window.innerWidth / 18));
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    r: Math.random() * 2.2 + 0.8,
+                    speedY: Math.random() * 0.65 + 0.25,
+                    speedX: Math.random() * 0.35 - 0.175,
+                    opacity: Math.random() * 0.5 + 0.15
+                });
+            }
+        }
+
+        function drawSnow() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            snowflakes.forEach(f => {
+                bgCtx.beginPath();
+                bgCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                bgCtx.fill();
+
+                f.y += f.speedY;
+                f.x += f.speedX + Math.sin(f.y * 0.01) * 0.12;
+
+                if (f.y > bgCanvas.height + 5) {
+                    f.y = -5;
+                    f.x = Math.random() * bgCanvas.width;
+                }
+                if (f.x > bgCanvas.width + 5) f.x = -5;
+                if (f.x < -5) f.x = bgCanvas.width + 5;
+            });
+            requestAnimationFrame(drawSnow);
+        }
+
+        /* =====================================================================
+           КОНФЕТТИ
+           ===================================================================== */
+        let confettiParticles = [];
+        let confettiRunning = false;
+
+        function launchConfetti() {
+            const colors = ['#e53935', '#ffd166', '#7b2cbf', '#ff6d00', '#10b981', '#ffffff'];
+            for (let i = 0; i < 100; i++) {
+                confettiParticles.push({
+                    x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 180,
+                    y: confettiCanvas.height * 0.3,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 1.15) * 11 - 2,
+                    size: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    alpha: 1
+                });
+            }
+            if (!confettiRunning) {
+                confettiRunning = true;
+                drawConfetti();
+            }
+        }
+
+        function drawConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles = confettiParticles.filter(p => p.alpha > 0.02);
+
+            confettiParticles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.25;
+                p.vx *= 0.99;
+                p.rotation += p.vRot;
+                p.alpha -= 0.008;
+
+                cCtx.save();
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.rotation * Math.PI) / 180);
+                cCtx.globalAlpha = Math.max(0, p.alpha);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                cCtx.restore();
+            });
+
+            if (confettiParticles.length > 0) {
+                requestAnimationFrame(drawConfetti);
+            } else {
+                confettiRunning = false;
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            initSnow();
+        });
+
+        window.onload = function () {
+            resizeCanvases();
+            initSnow();
+            drawSnow();
+        };
+    </script>
+</body>
+</html>
