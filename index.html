@@ -909,6 +909,12 @@
             toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
         }
 
+        function isMobileDevice() {
+            const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            const coarseTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 1024;
+            return uaMobile || coarseTouch;
+        }
+
         // Обработка ввода имени
         document.getElementById('name-form').addEventListener('submit', function (e) {
             e.preventDefault();
@@ -947,7 +953,7 @@
                 openVideoScreen(matched);
             } else if (matched.type === 'quiz') {
                 currentQuestionIndex = 0;
-                if (matched.requiresGame) {
+                if (matched.requiresGame && !isMobileDevice()) {
                     openGiftGame();
                 } else {
                     openQuizScreen(matched);
@@ -1017,7 +1023,7 @@
         });
 
         function handleVideoUnlocked(user) {
-            if (user.requiresGame) {
+            if (user.requiresGame && !isMobileDevice()) {
                 renderGameGate(user);
             } else {
                 renderUnlockedVideo(user);
@@ -1077,7 +1083,7 @@
 
             // Если Новый год по UTC+05:00 еще не наступил — показываем тизер и таймер
             if (Date.now() < VIDEO_UNLOCK_TIME) {
-                subtitleEl.textContent = 'Подарок откроется в Новый год (00:00 по UTC+05:00)';
+                subtitleEl.textContent = 'Подарок откроется в Новый год';
                 vkBtn.removeAttribute('href');
                 vkBtn.classList.add('hidden');
 
